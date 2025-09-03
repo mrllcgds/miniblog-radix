@@ -29,26 +29,40 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role' => ['nullable', 'in:user,admin'],
+            'admin_code' => ['nullable', 'string'], 
         ]);
 
-        try {
-            $user = User::create([
+        
+        $wantsAdmin = $request->input('role') === 'admin';
+
+        if ($wantsAdmin) {
+            
+            $configuredCode = env('ADMIN_REGISTER_CODE', 'CHANGE_ME');
+            if ($request->input('admin_code') !== $configuredCode) {
+                return back()
+                    ->withErrors(['admin_code' => 'Invalid admin code.'])
+                    ->withInput();
+            }
+        }
+
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'is_admin' => $wantsAdmin, 
         ]);
 
         event(new Registered($user));
-
         Auth::login($user);
 
-        return redirect()->route('profile')->with('success', 'Registration successful!');
-    }
-        catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Registration failed. Please try again.');
+        // Redirect based on role
+        if ($user->is_admin) {
+            return redirect()->route('admin.dashboard')->with('success', 'Welcome, admin!');
         }
-        
+
+        return redirect()->route('profile')->with('success', 'Registration successful!');
     }
 }

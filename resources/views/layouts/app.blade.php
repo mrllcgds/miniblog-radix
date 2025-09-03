@@ -53,5 +53,10 @@
         &copy; {{ date('Y') }} Beige Pages. All rights reserved.
     </footer>
 
+
+
+    @viteReactRefresh
+    @vite('resources/js/app.jsx')
+    
 </body>
 </html>

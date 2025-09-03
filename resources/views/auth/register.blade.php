@@ -1,4 +1,3 @@
-{{-- resources/views/auth/register.blade.php --}}
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-[#1a1a1a] text-[#f5deb3]">
 <head>
@@ -78,6 +77,33 @@
             @error('password_confirmation')
                 <div class="text-red-500 text-sm">{{ $message }}</div>
             @enderror
+
+            {{-- Role selection --}}
+            <div class="text-left">
+                <label class="block mb-2 font-semibold">Account Type</label>
+                <div class="flex items-center gap-6">
+                    <label class="inline-flex items-center gap-2">
+                        <input type="radio" name="role" value="user" checked
+                            onclick="document.getElementById('admin-code-wrap').classList.add('hidden')">
+                        <span>Regular User</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2">
+                        <input type="radio" name="role" value="admin"
+                            onclick="document.getElementById('admin-code-wrap').classList.remove('hidden')">
+                        <span>Admin</span>
+                    </label>
+                </div>
+            </div>
+
+            {{-- Admin Code (revealed only if Admin selected) --}}
+            <div id="admin-code-wrap" class="hidden mt-3 text-left">
+                <label for="admin_code" class="block mb-2 font-semibold">Admin Code</label>
+                <input id="admin_code" type="text" name="admin_code" class="w-full p-3 rounded-lg text-black" placeholder="Enter admin code">
+                @error('admin_code')
+                    <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
+                @enderror
+            </div>
+
 
             {{-- Submit Button --}}
             <button type="submit"
